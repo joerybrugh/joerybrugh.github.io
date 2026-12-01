@@ -511,6 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['english', '🇬🇧', 'Engels', 'Alledaagse gesprekken, vragen en reizen.'],
             ['chinese', '🇨🇳', 'Mandarijn', 'Hanzi, Pinyin, tonen en basiszinnen.'],
             ['korean', '🇰🇷', 'Koreaans', 'Hangul, romanisatie en beleefde taal.'],
+            ['japanese', '🇯🇵', 'Japans', 'Hiragana, Katakana en alledaagse zinnen.'],
             ['kinyarwanda', '🇷🇼', 'Kinyarwanda', 'Basiswoorden, begroeting en dagelijks gebruik.']
         ];
 
@@ -616,21 +617,64 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (speechSupported) {
                     const speak = createElement('button', 'button audio', '🔊 Luister');
                     speak.type = 'button';
-                    speak.addEventListener('click', () => speakText(item.target));
+                    speak.addEventListener('click', () => speakText(item.target, item.phonetic));
                     card.append(speak);
                 }
                 grid.append(card);
             });
         }
 
-        function speakText(text) {
-            if (!speechSupported) return;
+        function speakText(text, phonetic = '') {
+            const status = document.querySelector('#language-speech-status');
+            if (!speechSupported) {
+                if (status) status.textContent = 'Spraakuitvoer wordt niet ondersteund door deze browser.';
+                return;
+            }
+            if (!text || !text.trim()) {
+                if (status) status.textContent = 'Er is geen tekst om voor te lezen.';
+                return;
+            }
             window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = activeLesson.speechLang;
             const prefix = activeLesson.speechLang.split('-')[0].toLowerCase();
-            const voice = window.speechSynthesis.getVoices().find(item => item.lang.toLowerCase().startsWith(prefix));
-            if (voice) utterance.voice = voice;
+            const voices = window.speechSynthesis.getVoices();
+            const voice = voices.find(item =>
+                item.lang.toLowerCase().replace(/_/g, '-').split('-')[0] === prefix
+            );
+            const fallbackVoice = voices.find(item => item.default) || voices[0];
+            const hasPhoneticSpelling = phonetic && !phonetic.startsWith('/');
+            const usePhoneticFallback = !voice && hasPhoneticSpelling && fallbackVoice;
+            const utterance = new SpeechSynthesisUtterance(
+                usePhoneticFallback ? phonetic : text
+            );
+            utterance.voice = voice || fallbackVoice || null;
+            utterance.lang = voice
+                ? activeLesson.speechLang
+                : (fallbackVoice ? fallbackVoice.lang : activeLesson.speechLang);
+            utterance.rate = usePhoneticFallback ? 0.75 : 0.85;
+            utterance.pitch = 1;
+            utterance.onstart = () => {
+                if (!status) return;
+                status.textContent = usePhoneticFallback
+                    ? `Geen ${activeLesson.dutchName}-stem geïnstalleerd; de uitspraak wordt met de beschikbare stem voorgelezen.`
+                    : !voice
+                        ? `Geen ${activeLesson.dutchName}-stem geïnstalleerd; de browser gebruikt de beschikbare standaardstem.`
+                        : `Uitspraak van ${activeLesson.dutchName} wordt afgespeeld…`;
+            };
+            utterance.onend = () => {
+                if (status && !usePhoneticFallback && voice) {
+                    status.textContent = 'Uitspraak afgespeeld.';
+                }
+            };
+            utterance.onerror = event => {
+                if (status) {
+                    status.textContent = event.error === 'not-allowed'
+                        ? 'Spraak is geblokkeerd. Klik nogmaals op Luister om het afspelen toe te staan.'
+                        : event.error === 'synth-unavailable'
+                            ? 'Er is geen spraakstem beschikbaar. Installeer een stem via de spraakinstellingen van uw apparaat.'
+                            : `De uitspraak kon niet worden afgespeeld (${event.error}).`;
+                }
+            };
+            window.speechSynthesis.resume();
             window.speechSynthesis.speak(utterance);
         }
 
@@ -707,7 +751,10 @@ document.addEventListener('DOMContentLoaded', () => {
             renderFlashcard();
         });
         document.querySelector('#speak-card').addEventListener('click', () => {
-            if (flashcards.length) speakText(flashcards[flashcardIndex].target);
+            if (flashcards.length) {
+                const item = flashcards[flashcardIndex];
+                speakText(item.target, item.phonetic);
+            }
         });
 
         function shuffled(items) {
@@ -768,6 +815,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 createElement('p', '', question.item.exampleSentence),
                 createElement('p', '', question.item.grammarNote)
             );
+            if (speechSupported) {
+                const speak = createElement('button', 'button audio', '🔊 Luister');
+                speak.type = 'button';
+                speak.addEventListener('click', () => speakText(question.item.target, question.item.phonetic));
+                feedback.append(speak);
+            }
             const next = createElement(
                 'button',
                 'button primary',

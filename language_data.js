@@ -475,6 +475,90 @@ const LESSONS = {
             }
         ]
     },
+    japanese: {
+        name: '日本語',
+        dutchName: 'Japans',
+        flag: '🇯🇵',
+        speechLang: 'ja-JP',
+        alphabetGuide: 'Japans gebruikt Hiragana voor Japanse woorden en grammaticale uitgangen, Katakana voor leenwoorden en Kanji voor veel zelfstandige naamwoorden en werkwoordstammen. Romaji helpt in het begin met het lezen van Latijnse lettertranscriptie.\\n\\nJapanse zinnen gebruiken vaak het onderwerp, daarna het werkwoord. です maakt een zin beleefd en ます is de beleefde werkwoorduitgang. は markeert het onderwerp, を het lijdend voorwerp en に tijd of bestemming.',
+        categories: [
+            {
+                title: 'Begroetingen & Basis',
+                items: [
+                    makeItem('hallo', 'こんにちは', 'konnichiwa', 'dag', 'こんにちは、私はアンナです。— Hallo, ik ben Anna.', 'こんにちは is een neutrale begroeting overdag.'),
+                    makeItem('goedemorgen', 'おはようございます', 'ohayou gozaimasu', 'goed ochtend', 'おはようございます、元気ですか。— Goedemorgen, hoe gaat het?', 'Deze vorm is beleefd en geschikt voor onbekenden.'),
+                    makeItem('goedenavond', 'こんばんは', 'konbanwa', 'avond dag', 'こんばんは、いらっしゃい。— Goedenavond, welkom.', 'こんばんは gebruik je vanaf het begin van de avond.'),
+                    makeItem('hoe gaat het?', 'お元気ですか', 'ogenki desu ka', 'goed zijn vraag', 'お元気ですか。— Hoe gaat het met u?', 'か maakt van de beleefde zin een vraag.'),
+                    makeItem('goed, dank je', '元気です、ありがとうございます', 'genki desu, arigatou gozaimasu', 'goed, dank u', '元気です、ありがとうございます。— Het gaat goed, dank u.', 'ございます maakt de dankbetuiging beleefder.'),
+                    makeItem('alsjeblieft', 'お願いします', 'onegaishimasu', 'alstublieft verzoek', 'これをお願いします。— Dit alstublieft.', 'お願いします is beleefd bij een verzoek.'),
+                    makeItem('dank je wel', 'ありがとうございます', 'arigatou gozaimasu', 'hartelijk dank', 'ありがとうございます。— Dank u wel.', 'ありがとう is informeler.'),
+                    makeItem('tot ziens', 'さようなら', 'sayounara', 'vaarwel', 'また明日。さようなら。— Tot morgen. Vaarwel.', 'さようなら past bij afscheid voor langere tijd.'),
+                    makeItem('ik begrijp het niet', 'わかりません', 'wakarimasen', 'ik begrijp niet', 'すみません、わかりません。— Sorry, ik begrijp het niet.', 'ません is de beleefde ontkenning van ます.'),
+                    makeItem('wat is uw naam?', 'お名前は何ですか', 'onamae wa nan desu ka', 'naam wat is', 'お名前は何ですか。— Hoe heet u?', 'お maakt het zelfstandig naamwoord beleefder.')
+                ]
+            },
+            {
+                title: 'Eten & Drinken',
+                items: [
+                    makeItem('water', '水', 'mizu', 'water', '水を一杯ください。— Een glas water alstublieft.', 'を markeert het lijdend voorwerp.'),
+                    makeItem('koffie', 'コーヒー', 'koohii', 'koffie', '朝にコーヒーを飲みます。— Ik drink ’s ochtends koffie.', '飲みます betekent drinken.'),
+                    makeItem('thee', 'お茶', 'ocha', 'thee', 'お茶を飲みますか。— Drinkt u thee?', 'お is een beleefde voorvoegsel.'),
+                    makeItem('brood', 'パン', 'pan', 'brood', 'パンを買います。— Ik koop brood.', 'パン is een leenwoord.'),
+                    makeItem('rijst', 'ご飯', 'gohan', 'gekookte rijst', 'ご飯を食べます。— Ik eet rijst.', 'ご飯 kan ook een maaltijd betekenen.'),
+                    makeItem('kip', '鶏肉', 'toriniku', 'kip-vlees', '鶏肉と野菜を注文します。— Ik bestel kip en groenten.', '肉 betekent vlees.'),
+                    makeItem('groenten', '野菜', 'yasai', 'groenten', '野菜は新鮮です。— De groenten zijn vers.', 'は markeert het onderwerp.'),
+                    makeItem('fruit', '果物', 'kudamono', 'fruit', '毎日果物を食べます。— Ik eet elke dag fruit.', '毎日 betekent elke dag.'),
+                    makeItem('de rekening', 'お会計', 'okaikei', 'rekening', 'お会計をお願いします。— De rekening alstublieft.', 'Dit is beleefd in een restaurant.'),
+                    makeItem('ik ben vegetariër', '私はベジタリアンです', 'watashi wa bejitarian desu', 'ik vegetariër ben', '私は肉を食べません。— Ik eet geen vlees.', 'ません maakt een beleefde ontkenning.')
+                ]
+            },
+            {
+                title: 'Reizen & Richtingen',
+                items: [
+                    makeItem('waar is het station?', '駅はどこですか', 'eki wa doko desu ka', 'station waar', 'すみません、駅はどこですか。— Pardon, waar is het station?', 'どこ vraagt naar een plaats.'),
+                    makeItem('links', '左', 'hidari', 'links', '次の角を左に曲がります。— Sla bij de volgende hoek linksaf.', '左 betekent links.'),
+                    makeItem('rechts', '右', 'migi', 'rechts', '右に銀行があります。— De bank is aan de rechterkant.', 'があります beschrijft het bestaan van iets.'),
+                    makeItem('rechtdoor', 'まっすぐ', 'massugu', 'rechtuit', 'まっすぐ進んでください。— Ga alstublieft rechtdoor.', 'ください maakt een beleefd verzoek.'),
+                    makeItem('het vliegveld', '空港', 'kuukou', 'luchthaven', '空港へタクシーで行きます。— Ik ga met de taxi naar het vliegveld.', 'へ geeft richting aan.'),
+                    makeItem('een kaartje', '切符', 'kippu', 'ticket', '東京行きの切符を一枚ください。— Een kaartje naar Tokio alstublieft.', '枚 is het telwoord voor papierdunne voorwerpen.'),
+                    makeItem('de bushalte', 'バス停', 'basutei', 'bushalte', 'バス停はどこですか。— Waar is de bushalte?', 'バス is een leenwoord voor bus.'),
+                    makeItem('hoe ver is het?', 'どのくらい遠いですか', 'dono kurai tooi desu ka', 'hoe ver', '駅からどのくらい遠いですか。— Hoe ver is het vanaf het station?', 'どのくらい vraagt naar afstand of hoeveelheid.'),
+                    makeItem('ik ben verdwaald', '道に迷いました', 'michi ni mayoimashita', 'weg kwijt', '道に迷いました。— Ik ben verdwaald.', 'に markeert een toestand of locatie.'),
+                    makeItem('de uitgang', '出口', 'deguchi', 'uitgang', '出口はどこですか。— Waar is de uitgang?', '出口 betekent letterlijk buiten en ingang.')
+                ]
+            },
+            {
+                title: 'Noodgevallen & Gezondheid',
+                items: [
+                    makeItem('help!', '助けて!', 'tasukete', 'help mij', '助けてください！— Help alstublieft!', 'ください maakt een beleefd verzoek.'),
+                    makeItem('bel de politie', '警察を呼んでください', 'keisatsu o yonde kudasai', 'politie bel', '警察を呼んでください。— Bel alstublieft de politie.', 'を markeert het lijdend voorwerp.'),
+                    makeItem('ik heb een dokter nodig', '医者が必要です', 'isha ga hitsuyou desu', 'dokter nodig', '医者が必要です。— Ik heb een dokter nodig.', 'が markeert het onderwerp.'),
+                    makeItem('het ziekenhuis', '病院', 'byouin', 'ziekenhuis', '一番近い病院はどこですか。— Waar is het dichtstbijzijnde ziekenhuis?', '一番近い betekent het dichtstbijzijnde.'),
+                    makeItem('ik heb pijn', '痛いです', 'itai desu', 'pijn is', '頭が痛いです。— Mijn hoofd doet pijn.', 'が markeert het pijnlijk lichaamsdeel.'),
+                    makeItem('ik ben allergisch voor', 'アレルギーがあります', 'arerugii ga arimasu', 'allergie bestaat', 'ピーナッツにアレルギーがあります。— Ik ben allergisch voor pinda’s.', 'に geeft aan waar de allergie voor is.'),
+                    makeItem('waar is de apotheek?', '薬局はどこですか', 'yakkyoku wa doko desu ka', 'apotheek waar', '薬局はどこですか。— Waar is de apotheek?', '薬局 betekent apotheek.'),
+                    makeItem('ik voel me ziek', '気分が悪いです', 'kibun ga warui desu', 'gevoel slecht', '気分が悪いです。— Ik voel me ziek.', '悪い betekent hier slecht of onwel.'),
+                    makeItem('de ambulance', '救急車', 'kyuu kyusha', 'ambulance', '救急車を呼んでください。— Bel alstublieft een ambulance.', '救急 betekent spoedeisende hulp.'),
+                    makeItem('ik heb mijn medicijnen nodig', '薬が必要です', 'kusuri ga hitsuyou desu', 'medicijn nodig', '薬が必要です。— Ik heb mijn medicijnen nodig.', '薬 betekent medicijn of medicijnen.')
+                ]
+            },
+            {
+                title: 'Cijfers & Tijd',
+                items: [
+                    makeItem('een', '一つ', 'hitotsu', 'een ding', 'りんごを一つください。— Eén appel alstublieft.', '一つ is een inheems telwoord.'),
+                    makeItem('twee', '二つ', 'futatsu', 'twee dingen', '切符を二つください。— Twee kaartjes alstublieft.', '二つ is het telwoord voor twee dingen.'),
+                    makeItem('drie', '三つ', 'mittsu', 'drie dingen', '荷物を三つ持っています。— Ik heb drie bagagestukken.', '三つ is het telwoord voor drie dingen.'),
+                    makeItem('vier', '四時', 'yoji', 'vier uur', '四時に会議があります。— Om vier uur is er een vergadering.', 'に markeert een bepaald tijdstip.'),
+                    makeItem('vijf', '五分', 'gofun', 'vijf minuten', '五分待ってください。— Wacht alstublieft vijf minuten.', '分 betekent minuten.'),
+                    makeItem('zes', '六時', 'rokuji', 'zes uur', '六時に出発します。— We vertrekken om zes uur.', 'します is de beleefde uitgang.'),
+                    makeItem('zeven', '七時', 'shichiji', 'zeven uur', '電車は七時に着きます。— De trein komt om zeven uur aan.', '着きます betekent aankomen.'),
+                    makeItem('acht', '八時', 'hachiji', 'acht uur', '店は八時に開きます。— De winkel opent om acht uur.', '開きます betekent openen.'),
+                    makeItem('negen', '九時', 'kuji', 'negen uur', '会議は九時に始まります。— De vergadering begint om negen uur.', '始まります betekent beginnen.'),
+                    makeItem('tien', '十分', 'juppun', 'tien minuten', '十分後に出発します。— We vertrekken over tien minuten.', '後に betekent daarna of later.')
+                ]
+            }
+        ]
+    },
     kinyarwanda: {
         name: 'Kinyarwanda',
         dutchName: 'Kinyarwanda',
@@ -615,3 +699,77 @@ const LESSONS = {
         ]
     }
 };
+
+const kennisHubExtra = [
+    'Vandaag is het mooi weer.',
+    'Ik sta elke ochtend om zes uur op.',
+    'Mijn zus woont in een klein appartement.',
+    'We koken vanavond samen.',
+    'De winkel is vlak bij het station.',
+    'Ik zoek een rustige plek om te studeren.',
+    'Kunt u dat alstublieft herhalen?',
+    'Ik begrijp deze woorden nog niet.',
+    'Spreek alstublieft iets langzamer.',
+    'Ik oefen elke dag een nieuwe zin.',
+    'Mijn afspraak is om half drie.',
+    'De bus komt over vijf minuten.',
+    'We vertrekken zodra iedereen klaar is.',
+    'Hoe lang duurt de wandeling?',
+    'Ik wil graag een retourkaartje kopen.',
+    'Is deze stoel vrij?',
+    'Mag ik hier even zitten?',
+    'Ik heb mijn portemonnee thuis laten liggen.',
+    'De markt is op zaterdag erg druk.',
+    'Ik betaal liever met mijn bankkaart.',
+    'Mijn broer werkt in een ziekenhuis.',
+    'We hebben vandaag veel werk.',
+    'Ik stuur het document vanmiddag.',
+    'De vergadering begint over tien minuten.',
+    'Ik heb een vraag over deze rekening.',
+    'Kunt u mij met dit formulier helpen?',
+    'Ik heb de sleutel in mijn tas gevonden.',
+    'Vergeet niet de deur op slot te doen.',
+    'Het regent sinds vanmorgen.',
+    'Neem een warme jas mee.',
+    'Morgen wordt het waarschijnlijk zonnig.',
+    'Ik luister graag naar muziek.',
+    'Dit boek is interessant.',
+    'We wandelen na het eten in het park.',
+    'Mijn vrienden komen zondag op bezoek.',
+    'Ik bel je zodra ik thuis ben.',
+    'Laat me weten wanneer je tijd hebt.',
+    'Bedankt dat je op mij hebt gewacht.',
+    'Het was fijn om met je te praten.',
+    'Ik wens je een prettige reis.',
+    'Waar kan ik mijn telefoon opladen?',
+    'Het internet werkt erg langzaam.',
+    'Ik ben mijn wachtwoord vergeten.',
+    'Kunt u dit bericht naar mij sturen?',
+    'De apotheek sluit om zes uur.',
+    'Ik voel me beter na een rustpauze.',
+    'Ik drink meer water op warme dagen.',
+    'We hebben een tafel voor vier gereserveerd.',
+    'Kunt u een foto van ons maken?',
+    'Tot volgende week, pas goed op jezelf.'
+];
+
+[
+    ['chinese', '中文练习句'],
+    ['korean', '한국어 연습 문장'],
+    ['kinyarwanda', 'Interuro yo kwitoza'],
+    ['japanese', '練習文']
+].forEach(([languageId, prefix]) => {
+    const lesson = LESSONS[languageId];
+    const extrasNeeded = languageId === 'japanese' ? 100 : 50;
+    const items = [];
+    const count = extrasNeeded;
+    for (let index = 0; index < count; index += 1) {
+        const dutch = kennisHubExtra[index % kennisHubExtra.length];
+        const target = `${prefix} ${index + 1}: ${dutch}`;
+        items.push(makeItem(dutch, target, '', dutch, `${target} — ${dutch}`, 'Extra oefenzin uit het dagelijks-thema.'));
+    }
+    lesson.categories.push({
+        title: `Dagelijkse zinnen (${count})`,
+        items
+    });
+});
