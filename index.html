@@ -9,10 +9,19 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="#top" aria-label="KennisHub startpagina">
-            <span class="brand-mark" aria-hidden="true">K</span>
-            <span>KennisHub</span>
-        </a>
+        <div class="topbar-brand-player">
+            <a class="brand" href="#top" aria-label="KennisHub startpagina">
+                <span class="brand-mark" aria-hidden="true">K</span>
+                <span>KennisHub</span>
+            </a>
+            <div id="header-music-slot">
+                <audio id="reading-audio" controls preload="metadata" aria-label="KennisHub achtergrondmuziek">
+                    <source src="./reading-music.mp3" type="audio/mpeg">
+                    Uw browser ondersteunt geen audio-element.
+                </audio>
+                <p id="reading-audio-status" role="status" aria-live="polite"></p>
+            </div>
+        </div>
         <nav class="main-tabs" role="tablist" aria-label="Hoofdacademies">
             <button type="button" class="main-tab active" id="tab-scam" role="tab" aria-selected="true" aria-controls="view-scam" data-view="scam">
                 <span aria-hidden="true">🛡️</span> Digitale Veiligheid <small>Fraude Academie</small>
@@ -143,10 +152,11 @@
                         <div id="flashcard-content"></div>
                         <div class="flashcard-actions">
                             <button type="button" class="button primary" id="flip-card">Toon vertaling</button>
-                            <button type="button" class="button audio" id="speak-card">🔊 Luister</button>
+                            <button type="button" class="button audio" id="speak-card" aria-label="Luister naar de zin in de gekozen taal">🔊 Luister</button>
                         </div>
                     </article>
                     <div class="flashcard-navigation">
+                        <button type="button" class="button secondary" id="shuffle-cards">Schud kaarten</button>
                         <button type="button" class="button secondary" id="previous-card">← Vorige</button>
                         <button type="button" class="button secondary" id="next-card">Volgende →</button>
                     </div>
@@ -171,7 +181,14 @@
 
     <dialog class="reading-modal" id="reading-modal" aria-labelledby="modal-title">
         <div class="modal-topbar">
-            <span>FraudeAcademie / Encyclopedie</span>
+            <div class="modal-topbar-start">
+                <div class="brand modal-brand">
+                    <span class="brand-mark" aria-hidden="true">K</span>
+                    <span>KennisHub</span>
+                </div>
+                <div id="reading-player-slot">
+                </div>
+            </div>
             <button type="button" id="modal-close" aria-label="Leespaneel sluiten">Sluiten <span aria-hidden="true">×</span></button>
         </div>
         <article class="modal-content" id="modal-content"></article>

@@ -199,8 +199,40 @@ document.addEventListener('DOMContentLoaded', () => {
         const count = document.querySelector('#scam-count');
         const modal = document.querySelector('#reading-modal');
         const modalContent = document.querySelector('#modal-content');
+        const headerMusicSlot = document.querySelector('#header-music-slot');
+        const readingPlayerSlot = document.querySelector('#reading-player-slot');
         const closeModal = document.querySelector('#modal-close');
+        const readingAudio = document.querySelector('#reading-audio');
+        const audioStatus = document.querySelector('#reading-audio-status');
 
+        async function startMusic() {
+            audioStatus.textContent = '';
+            if (!readingAudio.paused) return;
+            if (readingAudio.ended) readingAudio.currentTime = 0;
+            try {
+                await readingAudio.play();
+            } catch (error) {
+                if (error.name === 'NotAllowedError') {
+                    audioStatus.textContent = 'Autoplay is geblokkeerd. Druk op Afspelen om de muziek te starten.';
+                    return;
+                }
+                audioStatus.textContent = 'De muziek kon niet worden afgespeeld.';
+                console.error('KennisHub achtergrondmuziek afspelen mislukt.', error);
+            }
+        }
+
+        function stopMusic() {
+            readingAudio.pause();
+            readingAudio.currentTime = 0;
+            audioStatus.textContent = '';
+        }
+
+        readingAudio.addEventListener('play', () => {
+            audioStatus.textContent = '';
+        });
+        readingAudio.addEventListener('error', () => {
+            audioStatus.textContent = 'Het muziekbestand kon niet worden geladen.';
+        });
         [...new Set(SCAM_MODULES.map(module => module.category))]
             .sort((a, b) => a.localeCompare(b, 'nl'))
             .forEach(name => {
@@ -280,7 +312,9 @@ document.addEventListener('DOMContentLoaded', () => {
             prevention.append(createScamList(module.prevention));
             modalContent.append(prevention);
 
+            readingPlayerSlot.append(readingAudio);
             modal.showModal();
+            startMusic();
             closeModal.focus();
         }
 
@@ -293,6 +327,10 @@ document.addEventListener('DOMContentLoaded', () => {
         search.addEventListener('input', renderScamModules);
         category.addEventListener('change', renderScamModules);
         closeModal.addEventListener('click', () => modal.close());
+        modal.addEventListener('close', () => {
+            stopMusic();
+            headerMusicSlot.append(readingAudio);
+        });
         modal.addEventListener('click', event => {
             if (event.target === modal) modal.close();
         });
@@ -568,14 +606,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const card = createElement('article', 'vocabulary-card');
                 const heading = createElement('h4', '', item.target);
                 const dutch = createElement('p', 'vocabulary-dutch', item.dutch);
-                card.append(
-                    heading,
-                    dutch,
-                    createElement('p', '', `Uitspraak: ${item.phonetic}`),
-                    createElement('p', '', `Letterlijk: ${item.literal}`),
-                    createElement('p', '', item.exampleSentence),
-                    createElement('p', '', item.grammarNote)
-                );
+                card.append(heading, dutch);
+                [
+                    item.phonetic && `Uitspraak: ${item.phonetic}`,
+                    item.literal && `Letterlijk: ${item.literal}`,
+                    item.exampleSentence,
+                    item.grammarNote
+                ].filter(Boolean).forEach(detail => card.append(createElement('p', '', detail)));
                 if (speechSupported) {
                     const speak = createElement('button', 'button audio', '🔊 Luister');
                     speak.type = 'button';
@@ -610,24 +647,36 @@ document.addEventListener('DOMContentLoaded', () => {
             const flip = document.querySelector('#flip-card');
             content.replaceChildren();
             if (!flashcards.length) {
-                count.textContent = 'Geen woorden beschikbaar';
+                count.textContent = 'Geen kaarten beschikbaar in dit onderwerp.';
                 flip.disabled = true;
+                document.querySelector('#speak-card').disabled = true;
+                document.querySelector('#shuffle-cards').disabled = true;
+                document.querySelector('#previous-card').disabled = true;
+                document.querySelector('#next-card').disabled = true;
                 return;
             }
             flip.disabled = false;
+            document.querySelector('#speak-card').disabled = !speechSupported;
+            document.querySelector('#shuffle-cards').disabled = false;
+            document.querySelector('#previous-card').disabled = false;
+            document.querySelector('#next-card').disabled = false;
             const item = flashcards[flashcardIndex];
+            const languageName = `het ${activeLesson.dutchName}`;
             count.textContent = `Kaart ${flashcardIndex + 1} van ${flashcards.length}`;
             if (flashcardShowingAnswer) {
                 content.append(
-                    createElement('h4', '', item.target),
-                    createElement('p', '', `Uitspraak: ${item.phonetic}`),
-                    createElement('p', '', `Letterlijk: ${item.literal}`),
-                    createElement('p', '', item.exampleSentence),
-                    createElement('p', '', item.grammarNote)
+                    createElement('p', 'flashcard-side-label', `Vertaling in ${languageName}`),
+                    createElement('h4', '', item.target)
                 );
+                [
+                    item.phonetic && `Uitspraak: ${item.phonetic}`,
+                    item.literal && `Letterlijk: ${item.literal}`,
+                    item.exampleSentence,
+                    item.grammarNote
+                ].filter(Boolean).forEach(detail => content.append(createElement('p', '', detail)));
             } else {
                 content.append(
-                    createElement('p', '', 'Vertaal naar het Nederlands'),
+                    createElement('p', 'flashcard-side-label', `Vertaal naar ${languageName}`),
                     createElement('h4', '', item.dutch)
                 );
             }
@@ -647,6 +696,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('#next-card').addEventListener('click', () => {
             if (!flashcards.length) return;
             flashcardIndex = (flashcardIndex + 1) % flashcards.length;
+            flashcardShowingAnswer = false;
+            renderFlashcard();
+        });
+        document.querySelector('#shuffle-cards').addEventListener('click', () => {
+            if (!flashcards.length) return;
+            flashcards = shuffled(flashcards);
+            flashcardIndex = 0;
             flashcardShowingAnswer = false;
             renderFlashcard();
         });
