@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeugdhulp Vlaanderen — Uitgebreide 3-Sector Analyse</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    /* Print-friendly cheat sheet styling */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 10.5pt; }
+      .no-print { display: none !important; }
+      .print-break-inside { break-inside: avoid; page-break-inside: avoid; }
+      header { position: static !important; box-shadow: none !important; border-bottom: 2px solid #0f172a !important; }
+      main { padding-top: 0 !important; max-width: 100% !important; }
+      section { margin-bottom: 1.5rem !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      a[href]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #475569; }
+      a.no-print-url::after { content: ""; }
+    }
+
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-btn.active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 4px 14px -2px rgba(79, 70, 229, 0.16);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       1. HEADER & TRUST BAR
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Title & Verification Badge -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Laatst gecontroleerd: december 2026 &middot; Gebaseerd op Opgroeien, Vlaanderen.be, Codex Vlaanderen &amp; Rechtspositie.be
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+            Jeugdhulp Vlaanderen <span class="text-indigo-700 font-semibold">&mdash; Uitgebreide 3-Sector Analyse</span>
+          </h1>
+        </div>
+
+        <!-- Score Tracker & Print Button -->
+        <div class="flex flex-wrap items-center gap-3 no-print">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200">
+            <span class="text-xs font-semibold text-slate-600">Score:</span>
+            <span id="score-text" class="text-xs font-extrabold text-indigo-800">0/6</span>
+            <div class="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm"
+            aria-label="Print of sla op als PDF"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+            Print / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- 2026 Decreetswijziging Notice -->
+      <div class="mt-3 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 flex items-start gap-2.5">
+        <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-xs font-bold">!</span>
+        <p class="text-xs sm:text-sm text-indigo-950 leading-snug">
+          <strong>2026 decreetswijziging:</strong> Het <strong>Ondersteuningscentrum Jeugdzorg (OCJ)</strong> wordt uiterlijk vanaf <strong>1 januari 2028</strong> de <em>enige</em> gemandateerde voorziening in Vlaanderen. Het <strong>Vertrouwenscentrum Kindermishandeling (VK)</strong> blijft het expertisecentrum en aanspreekpunt bij kindermishandeling.
+        </p>
+      </div>
+
+      <!-- Quick-Jump Navigation Tabs -->
+      <nav class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 no-print" aria-label="Snelnavigatie">
+        <a href="#sector-1" class="no-print-url px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition">
+          Sector 1: Toegang, ITP &amp; OCJ
+        </a>
+        <a href="#sector-2" class="no-print-url px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition">
+          Sector 2: Voorzieningen &amp; DRM
+        </a>
+        <a href="#sector-3" class="no-print-url px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition">
+          Sector 3: Kritische Theorie
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 flex-1">
+
+    <!-- =========================================================
+         2. SECTOR 1: TOEGANG, ITP & OCJ-PROCEDURE
+         ========================================================= -->
+    <section id="sector-1" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside">
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Sector 1</p>
+          <h2 class="text-lg sm:text-xl font-bold">Toegang, Intersectorale Toegangspoort (ITP) &amp; OCJ-procedure</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-100 border border-indigo-400/30">
+          Wettelijk kader (2026)
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <p class="text-sm text-slate-600">
+          Klik op een van de vier fases in de beslissingsflow om te bekijken <strong>wie beslist</strong>, <strong>wat de toegangsvoorwaarden zijn</strong> en hoe <strong>instemming / DRM</strong> geldt.
+        </p>
+
+        <!-- Clickable 4-Stage Decision Flow Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" role="tablist" aria-label="4 fases jeugdhulp">
+          <button type="button" onclick="selectStage(0)" id="stage-btn-0" class="step-btn active text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-indigo-700">Fase 1</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">RTJ</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">RTJ / Brede Instap</h3>
+            <p class="text-xs text-slate-500 mt-1">Kind en Gezin, CLB, CAW, JAC &mdash; vrijwillig &amp; rechtstreeks toegankelijk.</p>
+          </button>
+
+          <button type="button" onclick="selectStage(1)" id="stage-btn-1" class="step-btn text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-indigo-700">Fase 2</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">NRTJ</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">NRTJ via ITP</h3>
+            <p class="text-xs text-slate-500 mt-1">Team Indicatiestelling (30 werkdagen) + Team Jeugdhulpregie.</p>
+          </button>
+
+          <button type="button" onclick="selectStage(2)" id="stage-btn-2" class="step-btn text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-amber-700">Fase 3</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Gemandateerd</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">OCJ / VK</h3>
+            <p class="text-xs text-slate-500 mt-1">Onderzoek maatschappelijke noodzaak; vrijwillig kader.</p>
+          </button>
+
+          <button type="button" onclick="selectStage(3)" id="stage-btn-3" class="step-btn text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-rose-700">Fase 4</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Gerechtelijk</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">Parket &amp; Jeugdrechtbank</h3>
+            <p class="text-xs text-slate-500 mt-1">Verplichte hulp bij onmiddellijk gevaar of vastgelopen traject.</p>
+          </button>
+        </div>
+
+        <!-- Stage Detail Box -->
+        <div id="stage-detail" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 fade-in"></div>
+
+        <!-- Dedicated Highlighted OCJ Card -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50/50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-extrabold uppercase tracking-wide">OCJ</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Ondersteuningscentrum Jeugdzorg &mdash; 4 Wettelijke Taken</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-amber-900 border border-amber-300">
+              Enige gemandateerde voorziening uiterlijk 1 jan 2028
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 mb-4 leading-relaxed">
+            Het OCJ treedt op wanneer vrijwillige jeugdhulp moeizaam loopt of er maatschappelijke verontrusting bestaat. Een <strong>vaste consulent</strong> met beroepsgeheim begeleidt het traject in een vrijwillig en aanklampend kader.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+            <div class="bg-white rounded-xl p-3.5 border border-amber-200 shadow-sm">
+              <p class="text-xs font-extrabold text-amber-700 uppercase mb-1">Taak 1</p>
+              <p class="font-bold text-slate-900 mb-1">Anoniem advies / consult</p>
+              <p class="text-slate-600">Hulpverleners kunnen anoniem hun zorgen aftoetsen en advies vragen zonder direct een dossier te openen.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-amber-200 shadow-sm">
+              <p class="text-xs font-extrabold text-amber-700 uppercase mb-1">Taak 2</p>
+              <p class="font-bold text-slate-900 mb-1">Maatschappelijke noodzaak</p>
+              <p class="text-slate-600">Onderzoekt via een <strong>triadegesprek</strong> en gesprekken met gezin/context of hulp maatschappelijk noodzakelijk is.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-amber-200 shadow-sm">
+              <p class="text-xs font-extrabold text-amber-700 uppercase mb-1">Taak 3</p>
+              <p class="font-bold text-slate-900 mb-1">Vrijwillige hulp opvolgen</p>
+              <p class="text-slate-600">Start en volgt vrijwillige hulp op met een <strong>veiligheidsplan</strong> en een vaste consulent met beroepsgeheim.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-amber-200 shadow-sm">
+              <p class="text-xs font-extrabold text-amber-700 uppercase mb-1">Taak 4</p>
+              <p class="font-bold text-slate-900 mb-1">Doorverwijzen naar parket</p>
+              <p class="text-slate-600">Verwijst naar het parket/jeugdrechter bij blijvende verontrusting en weigering, met voorafgaande verwittiging tenzij acuut gevaar.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case Vignette 1 -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-indigo-700 text-white">Casus 1</span>
+            <span class="text-xs font-semibold text-indigo-900">Praktijkvignet &mdash; OCJ &amp; Vrijwillig kader</span>
+          </div>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            Een 15-jarige weigert elke vorm van vrijwillige begeleiding na herhaalde schooluitval en ernstige spanningen thuis. Ouders en CLB maken zich grote zorgen over de veiligheid en ontwikkeling. Omdat de verontrusting escaleert, wordt het <strong>OCJ</strong> ingeschakeld om de maatschappelijke noodzaak te onderzoeken en via een triadegesprek te bekijken of een aanklampend vrijwillig traject met veiligheidsplan nog haalbaar is.
+          </p>
+        </div>
+
+        <!-- Checks 1A & 1B -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="quiz-1a" class="border border-slate-200 rounded-xl p-4 bg-white"></div>
+          <div id="quiz-1b" class="border border-slate-200 rounded-xl p-4 bg-white"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. SECTOR 2: VOORZIENINGEN & RECHTSPOSITIE (DRM)
+         ========================================================= -->
+    <section id="sector-2" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside">
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Sector 2</p>
+          <h2 class="text-lg sm:text-xl font-bold">Voorzieningen, Vormen van Hulp &amp; Rechtspositie (DRM)</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/25 text-indigo-100 border border-indigo-400/30">
+          12 voorzieningen &amp; DRM
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Search & Filter Controls -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="flex-1">
+              <label for="service-search" class="block text-xs font-semibold text-slate-600 mb-1">Zoek in voorzieningen</label>
+              <input
+                id="service-search"
+                type="text"
+                placeholder="Zoek op afkorting, naam of kernopdracht (bv. OCJ, VK, crisis)..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <span id="service-count" class="text-xs font-semibold text-slate-500 pb-2">12 voorzieningen</span>
+          </div>
+
+          <div class="flex flex-col md:flex-row md:items-center gap-3">
+            <!-- Access Type Filter Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Toegang:</span>
+              <button type="button" onclick="setAccessFilter('Alle')" data-access="Alle" class="access-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-700 text-white transition">Alle</button>
+              <button type="button" onclick="setAccessFilter('RTJ')" data-access="RTJ" class="access-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">RTJ</button>
+              <button type="button" onclick="setAccessFilter('NRTJ')" data-access="NRTJ" class="access-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">NRTJ</button>
+              <button type="button" onclick="setAccessFilter('Gemandateerd')" data-access="Gemandateerd" class="access-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Gemandateerd</button>
+              <button type="button" onclick="setAccessFilter('Gerechtelijk')" data-access="Gerechtelijk" class="access-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Gerechtelijk</button>
+            </div>
+
+            <!-- Category Filter Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5 md:ml-auto">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Categorie:</span>
+              <button type="button" onclick="setCategoryFilter('Alle')" data-cat="Alle" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-700 text-white transition">Alle</button>
+              <button type="button" onclick="setCategoryFilter('Gezin & vroeg')" data-cat="Gezin & vroeg" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Gezin &amp; vroeg</button>
+              <button type="button" onclick="setCategoryFilter('Diagnostiek & crisis')" data-cat="Diagnostiek & crisis" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Diagnostiek &amp; crisis</button>
+              <button type="button" onclick="setCategoryFilter('Gespecialiseerd & netwerk')" data-cat="Gespecialiseerd & netwerk" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Gespecialiseerd &amp; netwerk</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12-Entry Services Table -->
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="px-4 py-3 font-bold">Afkorting</th>
+                <th class="px-4 py-3 font-bold">Toegang</th>
+                <th class="px-4 py-3 font-bold">Doelgroep / Leeftijd</th>
+                <th class="px-4 py-3 font-bold">Kernopdracht</th>
+              </tr>
+            </thead>
+            <tbody id="services-tbody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- DRM Summary Card -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Decreet Rechtspositie Minderjarigen (DRM) &mdash; Samenvatting</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Rechtspositie.be</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <p class="font-bold text-slate-900 mb-1">1. Begrijpelijke info</p>
+              <p class="text-slate-600">Recht op duidelijke, tijdige informatie op maat van leeftijd en rijpheid, behoudens de uitzonderlijke <strong>agogische exceptie</strong>.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <p class="font-bold text-slate-900 mb-1">2. Instemming / weigering</p>
+              <p class="text-slate-600">In buitengerechtelijke jeugdhulp is instemming van een bekwaam geachte minderjarige (richtleeftijd 12+) vereist.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <p class="font-bold text-slate-900 mb-1">3. Bijstand &amp; vertrouwenspersoon</p>
+              <p class="text-slate-600">Recht om zich tijdens gesprekken en beslissingen te laten bijstaan door een zelfgekozen vertrouwenspersoon.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <p class="font-bold text-slate-900 mb-1">4. Motiveringsplicht</p>
+              <p class="text-slate-600">Elke afwijking van een recht (zoals informatie beperken of maatregel opleggen) moet expliciet gemotiveerd en gedocumenteerd worden.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Case Vignette 2 -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-indigo-700 text-white">Casus 2</span>
+            <span class="text-xs font-semibold text-indigo-900">Praktijkvignet &mdash; DRM &amp; Crisis aan huis</span>
+          </div>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            Op vrijdagavond escaleert een ruzie thuis tussen een alleenstaande vader en zijn 14-jarige dochter. Er is sprake van acute crisis, maar geen onmiddellijke nood aan een gerechtelijke uithuisplaatsing. De dochter wil eerst begrijpen wat er met haar dossier gebeurt en wil een vertrouwenspersoon meenemen naar het gesprek.
+          </p>
+        </div>
+
+        <!-- Checks 2A & 2B -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="quiz-2a" class="border border-slate-200 rounded-xl p-4 bg-white"></div>
+          <div id="quiz-2b" class="border border-slate-200 rounded-xl p-4 bg-white"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. SECTOR 3: KRITISCHE THEORIE & KENNISVORMEN
+         ========================================================= -->
+    <section id="sector-3" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside">
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-300">Sector 3</p>
+          <h2 class="text-lg sm:text-xl font-bold">Kritische Theorie, Kennisvormen &amp; Structurele Context</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-100 border border-amber-400/30">
+          Kritische reflectie
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Knowledge Forms Table -->
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-3">Drie kennisvormen in de jeugdhulppraktijk</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="px-4 py-3 font-bold">Kennisvorm</th>
+                  <th class="px-4 py-3 font-bold">Betekenis</th>
+                  <th class="px-4 py-3 font-bold">Kritisch aandachtspunt</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-sm">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-bold text-slate-900">Expliciete kennis</td>
+                  <td class="px-4 py-3 text-slate-700">Codificeerbare kennis: decreten, protocollen, vragenlijsten en dossiers.</td>
+                  <td class="px-4 py-3 text-slate-600">Risico op afvinkcultuur waarbij structurele armoede of ongelijkheid wordt herleid tot een individueel probleem (<em>individualisering van sociale ongelijkheid</em>).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-bold text-slate-900">Taciete kennis</td>
+                  <td class="px-4 py-3 text-slate-700">Impliciete ervaringskennis, intuïtie en relationele voeling van hulpverleners.</td>
+                  <td class="px-4 py-3 text-slate-600">Vatbaar voor onuitgesproken normen rond klasse, cultuur of "goed ouderschap"; vraagt kritische reflectie en omgaan met onzekerheid.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-bold text-slate-900">Institutionele kennis</td>
+                  <td class="px-4 py-3 text-slate-700">Ongeschreven regels, organisatiecultuur en doorverwijslogica binnen voorzieningen.</td>
+                  <td class="px-4 py-3 text-slate-600">Kan ongelijke toegang en labelling bestendigen wanneer maatschappelijke oorzaken buiten beeld blijven.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Case Vignette 3 -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-indigo-700 text-white">Casus 3</span>
+            <span class="text-xs font-semibold text-indigo-900">Praktijkvignet &mdash; Structurele context</span>
+          </div>
+          <p class="text-sm text-indigo-950 leading-relaxed">
+            Een moeder in een vochtige, overbevolkte huurwoning mist twee afspraken door onvoorspelbare tijdelijke uren in de schoonmaak. In het verslag staat "onvoldoende medewerking en zwakke opvoedingscompetentie", terwijl de woon- en inkomensproblemen onvermeld blijven.
+          </p>
+        </div>
+
+        <!-- Checks 3A & 3B -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="quiz-3a" class="border border-slate-200 rounded-xl p-4 bg-white"></div>
+          <div id="quiz-3b" class="border border-slate-200 rounded-xl p-4 bg-white"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       5. FOOTER
+       ========================================================= -->
+  <footer class="bg-slate-900 text-slate-300 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-bold text-white">Officiële bronnen &amp; verificatie (december 2026)</p>
+          <p class="text-xs text-slate-400">Controleer steeds actuele wetteksten en regionale procedures via de primaire portals.</p>
+        </div>
+        <button
+          type="button"
+          onclick="resetQuiz()"
+          class="no-print self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition"
+        >
+          Reset quiz
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs">
+        <a href="https://www.vlaanderen.be/jeugdzorg-en-bescherming" target="_blank" rel="noopener noreferrer" class="underline decoration-slate-500 hover:text-white transition">Vlaanderen.be</a>
+        <a href="https://www.opgroeien.be/kennis/themas/jeugdhulp" target="_blank" rel="noopener noreferrer" class="underline decoration-slate-500 hover:text-white transition">Opgroeien</a>
+        <a href="https://codex.vlaanderen.be/" target="_blank" rel="noopener noreferrer" class="underline decoration-slate-500 hover:text-white transition">Codex Vlaanderen</a>
+        <a href="https://www.rechtspositie.be/" target="_blank" rel="noopener noreferrer" class="underline decoration-slate-500 hover:text-white transition">Rechtspositie.be</a>
+        <a href="https://www.vertrouwenscentrum-kindermishandeling.be/" target="_blank" rel="noopener noreferrer" class="underline decoration-slate-500 hover:text-white transition">Vertrouwenscentrum Kindermishandeling</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC
+       ========================================================= -->
+  <script>
+    // 1. 4-Stage Decision Flow Data
+    const STAGES = [
+      {
+        title: 'Fase 1: RTJ / Brede Instap (Kind en Gezin, CLB, CAW, JAC)',
+        badge: 'RTJ',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        decider: 'Jongere, ouders of opvoedingsverantwoordelijken samen met de hulpverlener (geen ITP-dossier nodig).',
+        entry: 'Rechtstreeks toegankelijk en laagdrempelig zonder indicatiestelling. Eerste aanspreekpunt bij lichte tot matige vragen.',
+        consent: 'Volledig vrijwillig. Instemming van de bekwaam geachte minderjarige (richtleeftijd 12+) is vereist.'
+      },
+      {
+        title: 'Fase 2: NRTJ via ITP (Intersectorale Toegangspoort)',
+        badge: 'NRTJ',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        decider: 'Team Indicatiestelling (uitspraak binnen 30 werkdagen) + Team Jeugdhulpregie (capaciteitsbeheer & toewijzing).',
+        entry: 'Voor gespecialiseerde/intensieve hulp, tot maximaal 25 jaar (verlengde jeugdhulp / CBAW). Actief sinds 1 maart 2014.',
+        consent: 'Vrijwillige hulp: zonder instemming van betrokkenen kan de ITP geen traject opleggen.'
+      },
+      {
+        title: 'Fase 3: OCJ / VK (Gemandateerde jeugdhulp)',
+        badge: 'Gemandateerd',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        decider: 'Ondersteuningscentrum Jeugdzorg (OCJ) of Vertrouwenscentrum Kindermishandeling (VK). OCJ wordt uiterlijk 1 januari 2028 de enige gemandateerde voorziening; VK blijft expertisecentrum kindermishandeling.',
+        entry: 'Na verontrusting of aanmelding; onderzoek naar maatschappelijke noodzaak (M-doc / triadegesprek).',
+        consent: 'Vrijwillig en aanklampend kader. Bij weigering en blijvend gevaar kan het OCJ doorverwijzen naar het parket.'
+      },
+      {
+        title: 'Fase 4: Parket & Jeugdrechtbank (Gerechtelijke jeugdhulp)',
+        badge: 'Gerechtelijk',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        decider: 'Jeugdparket en jeugdrechter (bevolen maatregel / vonnis).',
+        entry: 'Bij onmiddellijk gevaar (hoogdringendheid) of wanneer het vrijwillig/aanklampend traject definitief is vastgelopen.',
+        consent: 'Verplichte jeugdhulp: maatregelen kunnen zonder instemming worden opgelegd, met behoud van recht op info en advocaat.'
+      }
+    ];
+
+    function selectStage(index) {
+      STAGES.forEach((_, i) => {
+        const btn = document.getElementById(`stage-btn-${i}`);
+        if (btn) btn.classList.toggle('active', i === index);
+      });
+      const s = STAGES[index];
+      document.getElementById('stage-detail').innerHTML = `
+        <div class="fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">${s.title}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${s.badgeClass}">${s.badge}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">Wie beslist?</p>
+              <p class="text-slate-600">${s.decider}</p>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">Toegangsvoorwaarden</p>
+              <p class="text-slate-600">${s.entry}</p>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">Instemming / DRM</p>
+              <p class="text-slate-600">${s.consent}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. Filterable 12-Entry Service Directory (including OCJ & VK)
+    const SERVICES = [
+      {
+        abbr: 'OCJ',
+        name: 'Ondersteuningscentrum Jeugdzorg',
+        access: ['Gemandateerd'],
+        age: '0–18 jaar',
+        category: 'Diagnostiek & crisis',
+        task: 'Onderzoekt maatschappelijke noodzaak, geeft anoniem advies, volgt vrijwillige hulp op met vaste consulent en verwijst indien nodig naar parket. Wordt uiterlijk 1 jan 2028 de enige gemandateerde voorziening.'
+      },
+      {
+        abbr: 'VK',
+        name: 'Vertrouwenscentrum Kindermishandeling',
+        access: ['Gemandateerd'],
+        age: '0–18 jaar',
+        category: 'Diagnostiek & crisis',
+        task: 'Expertisecentrum en aanspreekpunt bij (vermoedens van) kindermishandeling; biedt advies, diagnostiek en opvolging.'
+      },
+      {
+        abbr: 'CAH',
+        name: 'Crisisjeugdhulp aan Huis / Ambulante Crisisbegeleiding',
+        access: ['RTJ', 'NRTJ'],
+        age: '0–18 jaar',
+        category: 'Diagnostiek & crisis',
+        task: 'Snelle, kortdurende crisisinterventie en stabilisatie in de thuissituatie om uithuisplaatsing te vermijden.'
+      },
+      {
+        abbr: 'CIG',
+        name: 'Centrum voor Integrale Gezinszorg',
+        access: ['NRTJ', 'Gemandateerd', 'Gerechtelijk'],
+        age: '0–18 jaar (gezin)',
+        category: 'Gezin & vroeg',
+        task: 'Intensieve gezinsondersteuning (residentieel of mobiel) om samenleven veilig te herstellen.'
+      },
+      {
+        abbr: 'CKG',
+        name: 'Centrum voor Kinderzorg en Gezinsondersteuning',
+        access: ['RTJ', 'NRTJ'],
+        age: '0–12 jaar',
+        category: 'Gezin & vroeg',
+        task: 'Vroegtijdige opvang, crisisopvang en laagdrempelige opvoedingsondersteuning voor jonge gezinnen.'
+      },
+      {
+        abbr: 'COS',
+        name: 'Centrum voor Ontwikkelingsstoornissen',
+        access: ['RTJ'],
+        age: '0–6 jaar',
+        category: 'Diagnostiek & crisis',
+        task: 'Multidisciplinaire diagnostiek en vroegtijdige detectie van ontwikkelingsstoornissen bij baby’s en kleuters.'
+      },
+      {
+        abbr: 'Pleegzorg',
+        name: 'Pleegzorg Vlaanderen',
+        access: ['NRTJ', 'Gemandateerd', 'Gerechtelijk'],
+        age: '0–25 jaar',
+        category: 'Gezin & vroeg',
+        task: 'Tijdelijke of langdurige opvang in een pleeggezin wanneer thuis wonen (tijdelijk) niet mogelijk is.'
+      },
+      {
+        abbr: 'GES+',
+        name: 'Gespecialiseerde ondersteuning (GES+)',
+        access: ['NRTJ', 'Gerechtelijk'],
+        age: '12–18 jaar',
+        category: 'Gespecialiseerd & netwerk',
+        task: 'Zeer intensieve, gespecialiseerde begeleiding voor jongeren met complexe gedrags- en psychische noden.'
+      },
+      {
+        abbr: 'MDT',
+        name: 'Multidisciplinair Team',
+        access: ['RTJ', 'NRTJ'],
+        age: '0–25 jaar',
+        category: 'Diagnostiek & crisis',
+        task: 'Stelt een diagnostisch A-document op om een indicatiestelling bij de Intersectorale Toegangspoort aan te vragen.'
+      },
+      {
+        abbr: 'NAFT',
+        name: 'Naadloze Flexibele Trajecten',
+        access: ['RTJ'],
+        age: '12–18 jaar',
+        category: 'Gespecialiseerd & netwerk',
+        task: 'Kortdurende, flexibele trajecten op het snijpunt van onderwijs en welzijn om schooluitval aan te pakken.'
+      },
+      {
+        abbr: 'OBC / OOOC',
+        name: 'Observatie- en Behandelcentrum / Onthaal-, Oriëntatie- en Observatiecentrum',
+        access: ['NRTJ', 'Gemandateerd', 'Gerechtelijk'],
+        age: '0–18 jaar',
+        category: 'Diagnostiek & crisis',
+        task: 'Residentiële en ambulante observatie, crisisopvang en handelingsgerichte diagnostiek.'
+      },
+      {
+        abbr: '1G1P',
+        name: 'Eén Gezin, Eén Plan',
+        access: ['RTJ'],
+        age: '0–25 jaar',
+        category: 'Gespecialiseerd & netwerk',
+        task: 'Netwerksamenwerking rond het gezin met één gezamenlijk hulpplan en laagdrempelige coördinatie.'
+      }
+    ];
+
+    let activeAccess = 'Alle';
+    let activeCategory = 'Alle';
+
+    function setAccessFilter(val) {
+      activeAccess = val;
+      document.querySelectorAll('.access-btn').forEach(btn => {
+        const active = btn.dataset.access === val;
+        btn.className = active
+          ? 'access-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-700 text-white transition'
+          : 'access-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+      });
+      renderServices();
+    }
+
+    function setCategoryFilter(val) {
+      activeCategory = val;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === val;
+        btn.className = active
+          ? 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-700 text-white transition'
+          : 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+      });
+      renderServices();
+    }
+
+    function accessBadge(label) {
+      const colors = {
+        'RTJ': 'bg-emerald-100 text-emerald-800',
+        'NRTJ': 'bg-indigo-100 text-indigo-800',
+        'Gemandateerd': 'bg-amber-100 text-amber-800',
+        'Gerechtelijk': 'bg-rose-100 text-rose-800'
+      };
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold mr-1 mb-1 ${colors[label] || 'bg-slate-100 text-slate-700'}">${label}</span>`;
+    }
+
+    function renderServices() {
+      const q = document.getElementById('service-search').value.trim().toLowerCase();
+      const filtered = SERVICES.filter(s => {
+        const matchAccess = activeAccess === 'Alle' || s.access.includes(activeAccess);
+        const matchCat = activeCategory === 'Alle' || s.category === activeCategory;
+        const matchSearch = !q ||
+          s.abbr.toLowerCase().includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          s.task.toLowerCase().includes(q);
+        return matchAccess && matchCat && matchSearch;
+      });
+
+      document.getElementById('service-count').textContent = `${filtered.length} voorziening${filtered.length === 1 ? '' : 'en'}`;
+      const tbody = document.getElementById('services-tbody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-500 text-sm">Geen voorzieningen gevonden voor deze filtercombinatie.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="hover:bg-slate-50 transition ${s.abbr === 'OCJ' ? 'bg-amber-50/40' : ''}">
+          <td class="px-4 py-3 align-top">
+            <p class="font-extrabold text-slate-900">${s.abbr}</p>
+            <p class="text-xs text-slate-500">${s.name}</p>
+          </td>
+          <td class="px-4 py-3 align-top">${s.access.map(accessBadge).join('')}</td>
+          <td class="px-4 py-3 align-top whitespace-nowrap text-slate-700 font-medium">${s.age}</td>
+          <td class="px-4 py-3 align-top text-slate-600">${s.task}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 3. Quizzes with Instant Teaching Rationales
+    const QUIZZES = {
+      '1a': {
+        label: 'Check 1A',
+        question: 'Wat is de kernrol van het Ondersteuningscentrum Jeugdzorg (OCJ) in Casus 1?',
+        options: [
+          'Zelf onmiddellijk een verplichte uithuisplaatsing uitspreken',
+          'De maatschappelijke noodzaak onderzoeken en een vrijwillig, aanklampend traject met veiligheidsplan opvolgen (en pas bij weigering/blijvend gevaar naar parket verwijzen)',
+          'Enkel administratief een A-document naar de ITP sturen zonder het gezin te spreken'
+        ],
+        correct: 1,
+        rationale: 'Het OCJ is een gemandateerde voorziening met een vrijwillig kader: het onderzoekt de maatschappelijke noodzaak (o.a. via een triadegesprek) en kan bij blijvende verontrusting doorverwijzen naar het parket. Alleen de jeugdrechter kan verplichte maatregelen opleggen.'
+      },
+      '1b': {
+        label: 'Check 1B',
+        question: 'Op welke datum ging de Intersectorale Toegangspoort (ITP) officieel van start in Vlaanderen?',
+        options: [
+          '1 januari 2010',
+          '1 maart 2014',
+          '1 september 2020'
+        ],
+        correct: 1,
+        rationale: 'De Intersectorale Toegangspoort (ITP) startte officieel op 1 maart 2014 in het kader van het Decreet Integrale Jeugdhulp.'
+      },
+      '2a': {
+        label: 'Check 2A',
+        question: 'Welk recht uit het DRM geldt in Casus 2 voor de 14-jarige dochter?',
+        options: [
+          'Recht op begrijpelijke informatie (behoudens agogische exceptie), instemming/weigering in vrijwillige hulp en bijstand door een vertrouwenspersoon',
+          'Geen enkel recht tot de leeftijd van 18 jaar',
+          'Enkel recht op inzage indien de school vooraf schriftelijk akkoord gaat'
+        ],
+        correct: 0,
+        rationale: 'Onder het Decreet Rechtspositie Minderjarigen (DRM) heeft een bekwaam geachte minderjarige (richtleeftijd 12+) recht op begrijpelijke informatie, instemming in buitengerechtelijke hulp en bijstand door een vertrouwenspersoon.'
+      },
+      '2b': {
+        label: 'Check 2B',
+        question: 'Welke vorm van hulp is het meest aangewezen voor een acute crisis aan huis om uithuisplaatsing te vermijden?',
+        options: [
+          'COS (Centrum voor Ontwikkelingsstoornissen)',
+          'CAH (Crisisjeugdhulp aan Huis / ambulante crisisbegeleiding)',
+          'NAFT (Naadloze Flexibele Trajecten)'
+        ],
+        correct: 1,
+        rationale: 'CAH richt zich op snelle, kortdurende crisisinterventie en stabilisatie in de thuissituatie. COS is voor ontwikkelingsdiagnostiek bij 0–6 jaar en NAFT voor onderwijs-welzijnstrajecten.'
+      },
+      '3a': {
+        label: 'Check 3A',
+        question: 'Welk kritisch concept wordt het sterkst geïllustreerd in Casus 3?',
+        options: [
+          'Individualisering van sociale ongelijkheid',
+          'De agogische exceptie',
+          'Rechtstreekse toegankelijkheid (RTJ)'
+        ],
+        correct: 0,
+        rationale: 'Door armoede, slechte huisvesting en precair werk weg te laten en het probleem te herleiden tot "zwakke opvoedingscompetentie", wordt structurele ongelijkheid geïndividualiseerd als schuld van de ouder.'
+      },
+      '3b': {
+        label: 'Check 3B',
+        question: 'Wat vereist kritische reflectie bij het gebruik van taciete en expliciete kennis in de jeugdhulp?',
+        options: [
+          'Onzekerheid volledig negeren en uitsluitend het protocol volgen',
+          'Eigen vanzelfsprekendheden bevragen en structurele contexten mee in rekening brengen',
+          'Ouders uitsluiten van overleg zodat het verslag objectiever wordt'
+        ],
+        correct: 1,
+        rationale: 'Kritische reflectie vraagt dat hulpverleners hun eigen normen en institutionele routines bevragen, onzekerheid erkennen en armoede/context zichtbaar maken naast individueel handelen.'
+      }
+    };
+
+    const userAnswers = {};
+
+    function renderQuiz(id) {
+      const q = QUIZZES[id];
+      const el = document.getElementById(`quiz-${id}`);
+      const chosen = userAnswers[id];
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let style = 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800';
+        if (chosen !== undefined) {
+          if (idx === q.correct) style = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+          else if (idx === chosen) style = 'border-rose-400 bg-rose-50 text-rose-900';
+          else style = 'border-slate-200 bg-white text-slate-400';
+        }
+        return `
+          <button
+            type="button"
+            onclick="answerQuiz('${id}', ${idx})"
+            class="w-full text-left px-3 py-2 rounded-lg border text-xs sm:text-sm transition ${style}"
+          >
+            ${opt}
+          </button>
+        `;
+      }).join('');
+
+      const feedbackHtml = chosen !== undefined ? `
+        <div class="mt-3 p-3 rounded-lg text-xs leading-relaxed fade-in ${chosen === q.correct ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-950'}">
+          <strong class="block mb-0.5">${chosen === q.correct ? 'Juist!' : 'Niet helemaal — uitleg:'}</strong>
+          ${q.rationale}
+        </div>
+      ` : '';
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">${q.label}</span>
+          ${chosen !== undefined ? `<span class="text-[11px] font-bold ${chosen === q.correct ? 'text-emerald-700' : 'text-rose-700'}">${chosen === q.correct ? '✓ Correct' : '✗ Herbekijk'}</span>` : ''}
+        </div>
+        <p class="text-sm font-semibold text-slate-900 mb-3">${q.question}</p>
+        <div class="space-y-2">${optionsHtml}</div>
+        ${feedbackHtml}
+      `;
+    }
+
+    function answerQuiz(id, idx) {
+      userAnswers[id] = idx;
+      renderQuiz(id);
+      updateScore();
+    }
+
+    function updateScore() {
+      const total = Object.keys(QUIZZES).length;
+      const correct = Object.keys(userAnswers).filter(k => userAnswers[k] === QUIZZES[k].correct).length;
+      document.getElementById('score-text').textContent = `${correct}/${total}`;
+      document.getElementById('progress-bar').style.width = `${Math.round((correct / total) * 100)}%`;
+    }
+
+    function resetQuiz() {
+      Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+      Object.keys(QUIZZES).forEach(renderQuiz);
+      updateScore();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      selectStage(2); // Highlight OCJ/VK stage by default so user sees it immediately
+      renderServices();
+      Object.keys(QUIZZES).forEach(renderQuiz);
+      updateScore();
+      document.getElementById('service-search').addEventListener('input', renderServices);
+    });
+  </script>
+</body>
+</html>
