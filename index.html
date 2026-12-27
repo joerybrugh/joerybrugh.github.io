@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeugdhulp Vlaanderen — Uitgebreide 3-Sector Analyse + Kennis Hub Chat</title>
+    <style>
+        :root {
+            --bg: #12171d;
+            --surface: #1b242d;
+            --panel: #23303d;
+            --accent: #f4a261;
+            --primary: #a52a2a;
+            --primary-hover: #c54242;
+            --text: #e2e8f0;
+            --muted: #9fb0c2;
+            --border: #3d5266;
+            --ok: #7ee296;
+            --err: #f598a2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(180deg, #1b232c 0%, var(--bg) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 24px 16px 56px;
+        }
+
+        .wrap { max-width: 1020px; margin: 0 auto; }
+
+        header {
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+
+        h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.25rem); color: #ffffff; }
+        .subtitle { margin: 6px 0 0; color: var(--accent); font-style: italic; }
+
+        .flow-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+        }
+
+        .flow-pill {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .flow-arrow { color: var(--accent); font-weight: 700; }
+
+        .hud {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .hud-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.92rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.25s ease;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+
+        .tab-btn strong { display: block; color: var(--accent); }
+        .tab-btn[aria-selected="true"] {
+            border-color: var(--accent);
+            background: #2c3d4e;
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+        .tab-btn.done::after { content: " ✓"; color: var(--ok); font-weight: 700; }
+
+        .sector {
+            display: none;
+            background: var(--surface);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .sector.active { display: block; }
+        .sector h2 {
+            margin: 0 0 10px;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin: 14px 0 18px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .card h3 { margin: 0 0 6px; font-size: 0.98rem; color: #ffffff; }
+        .card p { margin: 0; font-size: 0.92rem; }
+
+        .table-wrap { overflow-x: auto; margin: 14px 0 18px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--panel);
+            font-size: 0.9rem;
+            min-width: 580px;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 9px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th { background: #162029; color: var(--accent); }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .chip {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .chip.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+        .quiz {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+
+        .q-title { font-weight: 700; color: #ffffff; margin-bottom: 12px; }
+
+        .opt-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #2f4254;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.94rem;
+        }
+
+        .opt-btn:hover:not(:disabled) { background: var(--primary); }
+        .opt-btn:disabled { cursor: default; opacity: 0.92; }
+        .opt-btn.correct { border-color: var(--ok); background: rgba(40, 167, 69, 0.25); }
+        .opt-btn.wrong { border-color: var(--err); background: rgba(220, 53, 69, 0.25); }
+
+        .feedback {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .feedback.show.ok { display: block; color: var(--ok); border: 1px solid #28a745; background: rgba(40, 167, 69, 0.16); }
+        .feedback.show.err { display: block; color: var(--err); border: 1px solid #dc3545; background: rgba(220, 53, 69, 0.16); }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover:not(:disabled) { background: var(--primary-hover); }
+        .btn:disabled { opacity: 0.45; cursor: default; }
+        .btn.secondary { background: #364b5f; }
+
+        .summary {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #172734;
+            border: 1px solid var(--accent);
+        }
+
+        .summary.show { display: block; }
+
+        /* Kennis Hub Chat */
+        .chat-panel {
+            margin-top: 22px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .chat-header h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--accent);
+        }
+
+        .chat-status {
+            font-size: 0.85rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--muted);
+        }
+
+        .chat-status.live { color: var(--ok); border-color: #28a745; }
+        .chat-status.local { color: var(--accent); border-color: var(--accent); }
+
+        .chat-room-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 0.92rem;
+        }
+
+        .chat-messages {
+            height: 260px;
+            overflow-y: auto;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chat-msg {
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.92rem;
+        }
+
+        .chat-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .chat-author { color: var(--accent); font-weight: 700; }
+
+        .chat-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-form .chat-input { flex: 1; }
+
+        .sources {
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            font-size: 0.88rem;
+        }
+
+        .sources a { color: var(--accent); }
+
+        @media (max-width: 720px) {
+            .tabs { grid-template-columns: 1fr; }
+            .chat-form { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>Jeugdhulp Vlaanderen — Uitgebreide Procedurele Analyse</h1>
+        <p class="subtitle">3 sectoren + live Kennis Hub Chat op basis van Opgroeien, Vlaanderen.be, Codex Vlaanderen, Rechtspositie.be &amp; studienota</p>
+    </header>
+
+    <div class="flow-strip" aria-label="Procedurele keten">
+        <span class="flow-pill">1. RTJ / Eerste Lijn</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-pill">2. ITP / Indicatiestelling</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-pill">3. OCJ (Maatschappelijke Noodzaak)</span>
+        <span class="flow-arrow">&rarr;</span>
+        <span class="flow-pill">4. Traject / Parket &amp; Jeugdrechtbank</span>
+    </div>
+
+    <section class="hud" aria-label="Voortgang">
+        <div class="hud-meta">
+            <span id="status-text">Sector 1 van 3 · Score: 0 / 6</span>
+            <span>Gebaseerd op Vlaamse regelgeving &amp; kritische kennistheorie</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn" role="tab" data-sector="0" aria-selected="true">
+                <strong>Sector 1</strong> Toegang, ITP &amp; OCJ-procedure
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-sector="1" aria-selected="false">
+                <strong>Sector 2</strong> Voorzieningen &amp; Rechtspositie (DRM)
+            </button>
+            <button type="button" class="tab-btn" role="tab" data-sector="2" aria-selected="false">
+                <strong>Sector 3</strong> Kritische Theorie &amp; Kennisvormen
+            </button>
+        </div>
+    </section>
+
+    <main>
+        <!-- SECTOR 1 -->
+        <section id="sector-0" class="sector active" role="tabpanel">
+            <h2>Sector 1: Toegang, Intersectorale Toegangspoort (ITP) &amp; OCJ-procedure</h2>
+            <p>De afdeling <em>Jeugdzorg en -bescherming</em> van het agentschap Opgroeien omvat onder meer de OCJ's, de sociale diensten jeugdrechtbank (SDJ), de intersectorale toegangspoorten (sinds 1 maart 2014 per provincie) en de teams continuïteit en jonge kind.</p>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Anoniem advies &amp; melding</h3>
+                    <p>Hulpverleners kunnen eerst anoniem advies vragen bij het OCJ. Een aanmelding maakt de hulp aanklampend binnen het vrijwillige kader, maar leidt niet automatisch tot snellere hulp.</p>
+                </div>
+                <div class="card">
+                    <h3>ITP &amp; indicatiestelling</h3>
+                    <p>Niet-rechtstreeks toegankelijke modules verlopen via indicatiestelling en capaciteitsbeheer bij de toegangspoort (tot max. 25 jaar volgens het decreet integrale jeugdhulp).</p>
+                </div>
+                <div class="card">
+                    <h3>Parket &amp; hoogdringendheid</h3>
+                    <p>Als vrijwillige hulp vastloopt of onmiddellijk gevaar dreigt (bijv. geweld of misbruik), kan het dossier naar het Parket/jeugdrechter; bij doorverwijzing krijgt het gezin doorgaans vooraf nog één overlegkans.</p>
+                </div>
+            </div>
+
+            <div class="quiz" data-q="1">
+                <div class="q-title">Check 1A: Wat is de rol van het OCJ bij een vastgelopen vrijwillig traject?</div>
+                <button type="button" class="opt-btn" data-opt="A">A. Het legt zelf verplichte gemeenschapsinstelling op zonder jeugdrechter.</button>
+                <button type="button" class="opt-btn" data-opt="B">B. Het onderzoekt maatschappelijke noodzaak, volgt vrijwillig op en kan bij onvoldoende veiligheid of vastlopen doorverwijzen naar het Parket/jeugdrechter.</button>
+                <button type="button" class="opt-btn" data-opt="C">C. Het vervangt elke rechtstreeks toegankelijke eerstelijnsdienst.</button>
+                <div class="feedback" id="fb-1" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="quiz" data-q="2">
+                <div class="q-title">Check 1B: Sinds wanneer bestaan de provinciale intersectorale toegangspoorten (ITP)?</div>
+                <button type="button" class="opt-btn" data-opt="A">A. Sinds 1 maart 2014 (fusie van toegangspoorten bijzondere jeugdzorg en handicapzorg).</button>
+                <button type="button" class="opt-btn" data-opt="B">B. Sinds 1 januari 1990.</button>
+                <button type="button" class="opt-btn" data-opt="C">C. Alleen in gerechtelijke dossiers na veroordeling.</button>
+                <div class="feedback" id="fb-2" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- SECTOR 2 -->
+        <section id="sector-1" class="sector" role="tabpanel">
+            <h2>Sector 2: Voorzieningen, Vormen van Hulp &amp; Rechtspositie (DRM)</h2>
+            <p>Hulp kan mobiel, ambulant, residentieel, via kamertraining of gezinsverblijf verlopen. Gesloten jeugdhulp (gemeenschapsinstelling) is uitsluitend een rechterlijke maatregel.</p>
+
+            <div class="filter-row" role="group" aria-label="Filter voorzieningen">
+                <button type="button" class="chip active" data-filter="all">Alle (11)</button>
+                <button type="button" class="chip" data-filter="gezin">Gezin &amp; vroeg</button>
+                <button type="button" class="chip" data-filter="diag">Diagnostiek &amp; crisis</button>
+                <button type="button" class="chip" data-filter="spec">Gespecialiseerd &amp; netwerk</button>
+            </div>
+
+            <div class="table-wrap">
+                <table id="providers-table">
+                    <thead>
+                        <tr>
+                            <th>Afkorting</th>
+                            <th>Type</th>
+                            <th>Kernopdracht volgens Opgroeien</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-cat="diag"><td><strong>CAH</strong></td><td>diag</td><td>Crisishulp aan huis bij acute crisissituaties om uithuisplaatsing te vermijden.</td></tr>
+                        <tr data-cat="gezin"><td><strong>CIG</strong></td><td>gezin</td><td>Centrum voor integrale gezinszorg bij ernstige opvoedingsproblemen.</td></tr>
+                        <tr data-cat="gezin"><td><strong>CKG</strong></td><td>gezin</td><td>Centrum voor kinderzorg en gezinsondersteuning (vroegtijdige hulp jonge kinderen).</td></tr>
+                        <tr data-cat="diag"><td><strong>COS</strong></td><td>diag</td><td>Centrum voor ontwikkelingsstoornissen (diagnostisch onderzoek jonge kinderen).</td></tr>
+                        <tr data-cat="spec"><td><strong>Pleegzorg</strong></td><td>spec</td><td>Organisatie en begeleiding van pleegzorg in Vlaanderen.</td></tr>
+                        <tr data-cat="spec"><td><strong>GES+</strong></td><td>spec</td><td>Voorzieningen voor ernstige gedrags- en emotionele stoornissen.</td></tr>
+                        <tr data-cat="diag"><td><strong>MDT</strong></td><td>diag</td><td>Multidisciplinaire teams voor minderjarigen met (vermoeden van) handicap.</td></tr>
+                        <tr data-cat="spec"><td><strong>NAFT</strong></td><td>spec</td><td>Naadloos flexibele trajecten tegen schooluitval in het secundair onderwijs.</td></tr>
+                        <tr data-cat="diag"><td><strong>OBC / OOOC</strong></td><td>diag</td><td>Observatie- en behandelcentra / onthaal-, oriëntatie- en observatiecentra.</td></tr>
+                        <tr data-cat="spec"><td><strong>dOT / OVBJ / VK</strong></td><td>spec</td><td>d'OndersteuningsTeams (migratieachtergrond), bijzondere jeugdzorg, Vertrouwenscentrum Kindermishandeling.</td></tr>
+                        <tr data-cat="gezin"><td><strong>1G1P</strong></td><td>gezin</td><td>1 Gezin, 1 Plan: snelle, nabije en gecoördineerde hulp met vaste begeleider.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="quiz" data-q="3">
+                <div class="q-title">Check 2A: Welk recht geldt onder het Decreet Rechtspositie Minderjarigen (DRM) bij informatie en instemming?</div>
+                <button type="button" class="opt-btn" data-opt="A">A. Bekwame minderjarigen hebben recht op begrijpelijke info (behoudens agogische exceptie) en instemming/weigering in buitengerechtelijke hulp; ouders kunnen zich laten bijstaan.</button>
+                <button type="button" class="opt-btn" data-opt="B">B. Minderjarigen hebben pas na hun 21ste recht op informatie over hun dossier.</button>
+                <button type="button" class="opt-btn" data-opt="C">C. Afwijken van instemming vereist geen motivering of notulering.</button>
+                <div class="feedback" id="fb-3" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="quiz" data-q="4">
+                <div class="q-title">Check 2B: Welke voorziening is specifiek gericht op acute crisishulp thuis om uithuisplaatsing te vermijden?</div>
+                <button type="button" class="opt-btn" data-opt="A">A. Crisishulp aan huis (CAH)</button>
+                <button type="button" class="opt-btn" data-opt="B">B. Vlaams Centrum voor Adoptie</button>
+                <button type="button" class="opt-btn" data-opt="C">C. Gemeenschapsinstelling</button>
+                <div class="feedback" id="fb-4" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- SECTOR 3 -->
+        <section id="sector-2" class="sector" role="tabpanel">
+            <h2>Sector 3: Kritische Theorie, Kennisvormen &amp; Structurele Context</h2>
+            <p>Op basis van de geanonimiseerde studienota vormt de spanning tussen theorie (vragen, weigering, kritiek) en praktijk (beslissen onder onzekerheid) een noodzakelijke waarborg tegen blinde procedurele routines.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kennisvorm</th>
+                            <th>Vorm</th>
+                            <th>Kritisch aandachtspunt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Expliciete kennis</strong></td><td>Wetgeving, protocollen, theorieën, onderzoek</td><td>Institutioneel gebruik blijft vatbaar voor vooronderstellingen.</td></tr>
+                        <tr><td><strong>Taciete kennis</strong></td><td>Ervarings- en intuïtieve beroepskennis</td><td>Helpt bij onvolledige info, maar vervangt toetsing niet.</td></tr>
+                        <tr><td><strong>Institutionele kennis</strong></td><td>Cultuur, procedures, loyaliteit, comfort van "handelen"</td><td>Kan armoede, huisvesting of discriminatie individualiseren.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="quiz" data-q="5">
+                <div class="q-title">Check 3A: Wat bedoelt de studienota met "individualisering van sociale ongelijkheid"?</div>
+                <button type="button" class="opt-btn" data-opt="A">A. Structurele factoren zoals armoede, woononzekerheid of discriminatie worden herleid tot ouderlijk falen of individueel risico.</button>
+                <button type="button" class="opt-btn" data-opt="B">B. Elke jongere krijgt automatisch een eigen juridisch dossier zonder gezinscontext.</button>
+                <button type="button" class="opt-btn" data-opt="C">C. Dat materiële steun nooit deel uitmaakt van ondersteuning.</button>
+                <div class="feedback" id="fb-5" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="quiz" data-q="6">
+                <div class="q-title">Check 3B: Waarom is "agogische exceptie" / kritische reflectie op theorie relevant in de praktijk?</div>
+                <button type="button" class="opt-btn" data-opt="A">A. Omdat geen enkel protocol onzekerheid wegneemt en "iets doen" niet automatisch gelijkstaat aan "het goede doen".</button>
+                <button type="button" class="opt-btn" data-opt="B">B. Omdat checklists elke ethische afweging overbodig maken.</button>
+                <button type="button" class="opt-btn" data-opt="C">C. Omdat gehechtheidstaal altijd zonder nuancering op elke migratie- of armoedecontext past.</button>
+                <div class="feedback" id="fb-6" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <div class="summary" id="summary">
+            <h3>Analyse voltooid</h3>
+            <p id="summary-text"></p>
+        </div>
+
+        <div class="controls">
+            <div>
+                <button type="button" class="btn" id="prev-btn" disabled>&larr; Vorige sector</button>
+                <button type="button" class="btn" id="next-btn">Volgende sector &rarr;</button>
+            </div>
+            <button type="button" class="btn secondary" id="reset-btn">Reset analyse</button>
+        </div>
+    </main>
+
+    <!-- KENNIS HUB CHAT -->
+    <section class="chat-panel" aria-label="Kennis Hub Chat">
+        <div class="chat-header">
+            <h2>Kennis Hub Chat</h2>
+            <span id="chat-status" class="chat-status local">Lokaal fallback</span>
+        </div>
+
+        <div class="chat-room-row">
+            <label for="chat-room">Kanaal:</label>
+            <select id="chat-room" class="chat-input">
+                <option value="sector-1-itp">Sector 1 · ITP &amp; OCJ</option>
+                <option value="sector-2-drm">Sector 2 · Voorzieningen &amp; DRM</option>
+                <option value="sector-3-theorie">Sector 3 · Kritische Theorie</option>
+            </select>
+
+            <label for="chat-name">Naam:</label>
+            <input id="chat-name" class="chat-input" type="text" maxlength="32" placeholder="Anonieme deelnemer" value="Deelnemer">
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-form">
+            <input id="chat-input" class="chat-input" type="text" maxlength="500" placeholder="Deel een procedurele vraag of reflectie..." required>
+            <button type="submit" class="btn">Verstuur</button>
+        </form>
+    </section>
+
+    <aside class="sources">
+        <strong>Bronnen:</strong>
+        <a href="https://www.vlaanderen.be/organisaties/administratieve-diensten-van-de-vlaamse-overheid/beleidsdomein-welzijn-volksgezondheid-en-gezin/opgroeien/jeugdzorg-en-bescherming" target="_blank" rel="noopener">Vlaanderen.be – Jeugdzorg en -bescherming</a> ·
+        <a href="https://ouders.opgroeien.be/themas/jeugdhulp/wat-jeugdhulp/welke-vormen-van-jeugdhulp-zijn-er" target="_blank" rel="noopener">Opgroeien – Vormen van jeugdhulp</a> ·
+        <a href="https://jongeren.opgroeien.be/themas/jeugdhulp/wie-doet-wat-de-jeugdhulp/wat-doet-een-organisatie-voor-jeugdhulp" target="_blank" rel="noopener">Opgroeien – Organisaties</a> ·
+        <a href="https://codex.vlaanderen.be/portals/codex/documenten/1023237.html" target="_blank" rel="noopener">Codex Vlaanderen – Integrale Jeugdhulp</a> ·
+        <a href="https://www.rechtspositie.be/werkmappen/recht-op-instemming-informatie-en-duidelijke-communicatie" target="_blank" rel="noopener">Rechtspositie.be – DRM</a>
+    </aside>
+</div>
+
+<script>
+    window.KENNIS_HUB_FIREBASE_CONFIG = {
+        enabled: true,
+        apiKey: "AIzaSyCdHxs32R8kZLgdMCMmpn99ytc2Oh_HezQ",
+        authDomain: "livechat-37001.firebaseapp.com",
+        databaseURL: "https://livechat-37001-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "livechat-37001",
+        appId: "1:1055796927813:web:6db3966f9873b24dd9f22c"
+    };
+
+    const answersKey = {
+        1: { correct: 'B', msg: 'Juist: het OCJ toetst maatschappelijke noodzaak en kan bij vastlopen of gevaar doorverwijzen naar Parket/jeugdrechter.' },
+        2: { correct: 'A', msg: 'Juist: de intersectorale toegangspoorten (ITP) zijn op 1 maart 2014 opgericht.' },
+        3: { correct: 'A', msg: 'Juist: het DRM waarborgt begrijpelijke informatie, instemming/weigering en bijstand.' },
+        4: { correct: 'A', msg: 'Juist: CAH (Crisishulp aan huis) ondersteunt gezinnen in acute crisis.' },
+        5: { correct: 'A', msg: 'Juist: individualisering schuift structurele oorzaken onterecht op het individu/gezin.' },
+        6: { correct: 'A', msg: 'Juist: kritische theorie bewaakt de grens tussen procedurele actie en daadwerkelijke zorgkwaliteit.' }
+    };
+
+    const sectorQuestions = { 0: [1, 2], 1: [3, 4], 2: [5, 6] };
+    let currentSector = 0;
+    const selected = {};
+
+    function render() {
+        document.querySelectorAll('.sector').forEach((el, i) => el.classList.toggle('active', i === currentSector));
+        document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+            btn.setAttribute('aria-selected', String(i === currentSector));
+            const qs = sectorQuestions[i];
+            const allCorrect = qs.every(q => selected[q] === answersKey[q].correct);
+            btn.classList.toggle('done', allCorrect);
+        });
+
+        document.getElementById('prev-btn').disabled = currentSector === 0;
+        document.getElementById('next-btn').disabled = currentSector === 2;
+
+        const totalQ = 6;
+        const answered = Object.keys(selected).length;
+        const score = Object.entries(selected).filter(([q, opt]) => answersKey[q].correct === opt).length;
+        document.getElementById('status-text').textContent = `Sector ${currentSector + 1} van 3 · Score: ${score} / ${totalQ} (${answered}/${totalQ} beantwoord)`;
+        document.getElementById('progress-fill').style.width = `${(answered / totalQ) * 100}%`;
+
+        const summary = document.getElementById('summary');
+        if (answered === totalQ) {
+            summary.classList.add('show');
+            document.getElementById('summary-text').textContent = `Eindscore: ${score} / ${totalQ}. Alle 3 sectoren zijn doorlopen met Vlaamse procedurele feiten, DRM-waarborgen en kritische kennistheorie.`;
+        } else {
+            summary.classList.remove('show');
+        }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        currentSector = Number(btn.dataset.sector);
+        render();
+    }));
+
+    document.getElementById('prev-btn').addEventListener('click', () => { if (currentSector > 0) { currentSector--; render(); } });
+    document.getElementById('next-btn').addEventListener('click', () => { if (currentSector < 2) { currentSector++; render(); } });
+
+    document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const filter = chip.dataset.filter;
+        document.querySelectorAll('#providers-table tbody tr').forEach(tr => {
+            tr.style.display = (filter === 'all' || tr.dataset.cat === filter) ? '' : 'none';
+        });
+    }));
+
+    document.querySelectorAll('.quiz').forEach(quiz => {
+        const qId = Number(quiz.dataset.q);
+        const fb = document.getElementById(`fb-${qId}`);
+        quiz.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', () => {
+            if (selected[qId]) return;
+            const opt = btn.dataset.opt;
+            selected[qId] = opt;
+            const isOk = opt === answersKey[qId].correct;
+
+            quiz.querySelectorAll('.opt-btn').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.opt === answersKey[qId].correct) b.classList.add('correct');
+                if (b === btn && !isOk) b.classList.add('wrong');
+            });
+
+            fb.className = `feedback show ${isOk ? 'ok' : 'err'}`;
+            fb.textContent = isOk ? `✓ ${answersKey[qId].msg}` : `✕ Niet juist (verwacht: ${answersKey[qId].correct}). ${answersKey[qId].msg}`;
+            render();
+        }));
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+        Object.keys(selected).forEach(k => delete selected[k]);
+        document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = false; b.classList.remove('correct', 'wrong'); });
+        document.querySelectorAll('.feedback').forEach(fb => { fb.className = 'feedback'; fb.textContent = ''; });
+        currentSector = 0;
+        render();
+    });
+
+    render();
+
+    /* Firebase Realtime Database REST + SSE chat with localStorage fallback */
+    (function initKennisHubChat() {
+        const cfg = window.KENNIS_HUB_FIREBASE_CONFIG || {};
+        const roomSelect = document.getElementById('chat-room');
+        const nameInput = document.getElementById('chat-name');
+        const msgInput = document.getElementById('chat-input');
+        const form = document.getElementById('chat-form');
+        const listEl = document.getElementById('chat-messages');
+        const statusEl = document.getElementById('chat-status');
+
+        let streamSource = null;
+        let useFirebase = Boolean(cfg.enabled && cfg.databaseURL);
+
+        function roomUrl(room) {
+            const base = cfg.databaseURL.replace(/\/+$/, '');
+            const keyParam = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : '';
+            return `${base}/kennis_hub_chat/${encodeURIComponent(room)}.json${keyParam}`;
+        }
+
+        function localKey(room) {
+            return `kennis_hub_chat_${room}`;
+        }
+
+        function readLocal(room) {
+            try {
+                return JSON.parse(localStorage.getItem(localKey(room)) || '[]');
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function writeLocal(room, items) {
+            try {
+                localStorage.setItem(localKey(room), JSON.stringify(items.slice(-80)));
+            } catch (_) {}
+        }
+
+        function renderMessages(messages) {
+            listEl.replaceChildren();
+            if (!messages.length) {
+                const empty = document.createElement('div');
+                empty.className = 'chat-meta';
+                empty.textContent = 'Nog geen berichten in dit kanaal.';
+                listEl.appendChild(empty);
+                return;
+            }
+            messages.slice(-80).forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'chat-msg';
+
+                const meta = document.createElement('div');
+                meta.className = 'chat-meta';
+
+                const author = document.createElement('span');
+                author.className = 'chat-author';
+                author.textContent = m.author || 'Anoniem';
+
+                const time = document.createElement('span');
+                time.textContent = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' }) : '';
+
+                meta.append(author, time);
+
+                const body = document.createElement('div');
+                body.textContent = m.text || '';
+
+                card.append(meta, body);
+                listEl.appendChild(card);
+            });
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function normalizeMap(data) {
+            if (!data || typeof data !== 'object') return [];
+            return Object.entries(data)
+                .map(([id, val]) => ({ id, ...(val || {}) }))
+                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        }
+
+        function setStatus(mode, text) {
+            statusEl.className = `chat-status ${mode}`;
+            statusEl.textContent = text;
+        }
+
+        async function fetchOnce(room) {
+            const res = await fetch(roomUrl(room));
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return normalizeMap(data);
+        }
+
+        function connectRoom(room) {
+            if (streamSource) {
+                streamSource.close();
+                streamSource = null;
+            }
+
+            const localMsgs = readLocal(room);
+            renderMessages(localMsgs);
+
+            if (!useFirebase) {
+                setStatus('local', 'Lokaal fallback');
+                return;
+            }
+
+            fetchOnce(room)
+                .then(msgs => {
+                    renderMessages(msgs);
+                    writeLocal(room, msgs);
+                    setStatus('live', 'Firebase live');
+                })
+                .catch(() => {
+                    useFirebase = false;
+                    setStatus('local', 'Lokaal fallback');
+                });
+
+            if (typeof EventSource !== 'undefined') {
+                const base = cfg.databaseURL.replace(/\/+$/, '');
+                const authParam = cfg.apiKey ? `&auth=${encodeURIComponent(cfg.apiKey)}` : '';
+                const sseUrl = `${base}/kennis_hub_chat/${encodeURIComponent(room)}.json?sse=1${authParam}`;
+                const es = new EventSource(sseUrl);
+                streamSource = es;
+
+                const refresh = () => {
+                    fetchOnce(room)
+                        .then(msgs => {
+                            renderMessages(msgs);
+                            writeLocal(room, msgs);
+                            setStatus('live', 'Firebase live');
+                        })
+                        .catch(() => {});
+                };
+
+                es.addEventListener('put', refresh);
+                es.addEventListener('patch', refresh);
+                es.onerror = () => {
+                    setStatus('local', 'Fallback / verbindingsfout');
+                };
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = msgInput.value.trim();
+            if (!text) return;
+            const room = roomSelect.value;
+            const entry = {
+                author: (nameInput.value || 'Deelnemer').trim().slice(0, 32),
+                text: text.slice(0, 500),
+                createdAt: Date.now()
+            };
+
+            const nextLocal = [...readLocal(room), entry];
+            writeLocal(room, nextLocal);
+            renderMessages(nextLocal);
+            msgInput.value = '';
+
+            if (useFirebase) {
+                try {
+                    const res = await fetch(roomUrl(room), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(entry)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const msgs = await fetchOnce(room);
+                    renderMessages(msgs);
+                    writeLocal(room, msgs);
+                    setStatus('live', 'Firebase live');
+                } catch (_) {
+                    setStatus('local', 'Lokaal opgeslagen (RTDB geblokkeerd)');
+                }
+            }
+        });
+
+        roomSelect.addEventListener('change', () => connectRoom(roomSelect.value));
+        connectRoom(roomSelect.value);
+    })();
+</script>
+</body>
+</html>
