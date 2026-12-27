@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jeugdhulp Vlaanderen — Uitgebreide 3-Sector Analyse + Kennis Hub Chat</title>
+    <title>Jeugdhulp Vlaanderen — Uitgebreide 3-Sector Analyse</title>
     <style>
         :root {
             --bg: #12171d;
@@ -266,100 +266,6 @@
 
         .summary.show { display: block; }
 
-        /* Kennis Hub Chat */
-        .chat-panel {
-            margin-top: 22px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 18px;
-        }
-
-        .chat-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-        }
-
-        .chat-header h2 {
-            margin: 0;
-            font-size: 1.15rem;
-            color: var(--accent);
-        }
-
-        .chat-status {
-            font-size: 0.85rem;
-            padding: 3px 10px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: var(--panel);
-            color: var(--muted);
-        }
-
-        .chat-status.live { color: var(--ok); border-color: #28a745; }
-        .chat-status.local { color: var(--accent); border-color: var(--accent); }
-
-        .chat-room-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-            align-items: center;
-        }
-
-        .chat-input {
-            background: var(--panel);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 9px 12px;
-            font-size: 0.92rem;
-        }
-
-        .chat-messages {
-            height: 260px;
-            overflow-y: auto;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .chat-msg {
-            background: var(--panel);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 0.92rem;
-        }
-
-        .chat-meta {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 0.78rem;
-            color: var(--muted);
-            margin-bottom: 4px;
-        }
-
-        .chat-author { color: var(--accent); font-weight: 700; }
-
-        .chat-form {
-            display: flex;
-            gap: 8px;
-        }
-
-        .chat-form .chat-input { flex: 1; }
-
         .sources {
             margin-top: 20px;
             padding: 14px 16px;
@@ -371,17 +277,14 @@
 
         .sources a { color: var(--accent); }
 
-        @media (max-width: 720px) {
-            .tabs { grid-template-columns: 1fr; }
-            .chat-form { flex-direction: column; }
-        }
+        @media (max-width: 720px) { .tabs { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 <div class="wrap">
     <header>
         <h1>Jeugdhulp Vlaanderen — Uitgebreide Procedurele Analyse</h1>
-        <p class="subtitle">3 sectoren + live Kennis Hub Chat op basis van Opgroeien, Vlaanderen.be, Codex Vlaanderen, Rechtspositie.be &amp; studienota</p>
+        <p class="subtitle">3 sectoren op basis van Opgroeien, Vlaanderen.be, Codex Vlaanderen, Rechtspositie.be &amp; geanonimiseerde studienota</p>
     </header>
 
     <div class="flow-strip" aria-label="Procedurele keten">
@@ -397,7 +300,7 @@
     <section class="hud" aria-label="Voortgang">
         <div class="hud-meta">
             <span id="status-text">Sector 1 van 3 · Score: 0 / 6</span>
-            <span>Gebaseerd op Vlaamse regelgeving &amp; kritische kennistheorie</span>
+            <span>Gebaseerd op Vlaamse regelgeving &amp; kritische theorie</span>
         </div>
         <div class="progress-track">
             <div class="progress-fill" id="progress-fill"></div>
@@ -560,33 +463,6 @@
         </div>
     </main>
 
-    <!-- KENNIS HUB CHAT -->
-    <section class="chat-panel" aria-label="Kennis Hub Chat">
-        <div class="chat-header">
-            <h2>Kennis Hub Chat</h2>
-            <span id="chat-status" class="chat-status local">Lokaal fallback</span>
-        </div>
-
-        <div class="chat-room-row">
-            <label for="chat-room">Kanaal:</label>
-            <select id="chat-room" class="chat-input">
-                <option value="sector-1-itp">Sector 1 · ITP &amp; OCJ</option>
-                <option value="sector-2-drm">Sector 2 · Voorzieningen &amp; DRM</option>
-                <option value="sector-3-theorie">Sector 3 · Kritische Theorie</option>
-            </select>
-
-            <label for="chat-name">Naam:</label>
-            <input id="chat-name" class="chat-input" type="text" maxlength="32" placeholder="Anonieme deelnemer" value="Deelnemer">
-        </div>
-
-        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
-
-        <form id="chat-form" class="chat-form">
-            <input id="chat-input" class="chat-input" type="text" maxlength="500" placeholder="Deel een procedurele vraag of reflectie..." required>
-            <button type="submit" class="btn">Verstuur</button>
-        </form>
-    </section>
-
     <aside class="sources">
         <strong>Bronnen:</strong>
         <a href="https://www.vlaanderen.be/organisaties/administratieve-diensten-van-de-vlaamse-overheid/beleidsdomein-welzijn-volksgezondheid-en-gezin/opgroeien/jeugdzorg-en-bescherming" target="_blank" rel="noopener">Vlaanderen.be – Jeugdzorg en -bescherming</a> ·
@@ -598,15 +474,6 @@
 </div>
 
 <script>
-    window.KENNIS_HUB_FIREBASE_CONFIG = {
-        enabled: true,
-        apiKey: "AIzaSyCdHxs32R8kZLgdMCMmpn99ytc2Oh_HezQ",
-        authDomain: "livechat-37001.firebaseapp.com",
-        databaseURL: "https://livechat-37001-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "livechat-37001",
-        appId: "1:1055796927813:web:6db3966f9873b24dd9f22c"
-    };
-
     const answersKey = {
         1: { correct: 'B', msg: 'Juist: het OCJ toetst maatschappelijke noodzaak en kan bij vastlopen of gevaar doorverwijzen naar Parket/jeugdrechter.' },
         2: { correct: 'A', msg: 'Juist: de intersectorale toegangspoorten (ITP) zijn op 1 maart 2014 opgericht.' },
@@ -694,184 +561,6 @@
     });
 
     render();
-
-    /* Firebase Realtime Database REST + SSE chat with localStorage fallback */
-    (function initKennisHubChat() {
-        const cfg = window.KENNIS_HUB_FIREBASE_CONFIG || {};
-        const roomSelect = document.getElementById('chat-room');
-        const nameInput = document.getElementById('chat-name');
-        const msgInput = document.getElementById('chat-input');
-        const form = document.getElementById('chat-form');
-        const listEl = document.getElementById('chat-messages');
-        const statusEl = document.getElementById('chat-status');
-
-        let streamSource = null;
-        let useFirebase = Boolean(cfg.enabled && cfg.databaseURL);
-
-        function roomUrl(room) {
-            const base = cfg.databaseURL.replace(/\/+$/, '');
-            const keyParam = cfg.apiKey ? `?auth=${encodeURIComponent(cfg.apiKey)}` : '';
-            return `${base}/kennis_hub_chat/${encodeURIComponent(room)}.json${keyParam}`;
-        }
-
-        function localKey(room) {
-            return `kennis_hub_chat_${room}`;
-        }
-
-        function readLocal(room) {
-            try {
-                return JSON.parse(localStorage.getItem(localKey(room)) || '[]');
-            } catch (_) {
-                return [];
-            }
-        }
-
-        function writeLocal(room, items) {
-            try {
-                localStorage.setItem(localKey(room), JSON.stringify(items.slice(-80)));
-            } catch (_) {}
-        }
-
-        function renderMessages(messages) {
-            listEl.replaceChildren();
-            if (!messages.length) {
-                const empty = document.createElement('div');
-                empty.className = 'chat-meta';
-                empty.textContent = 'Nog geen berichten in dit kanaal.';
-                listEl.appendChild(empty);
-                return;
-            }
-            messages.slice(-80).forEach(m => {
-                const card = document.createElement('div');
-                card.className = 'chat-msg';
-
-                const meta = document.createElement('div');
-                meta.className = 'chat-meta';
-
-                const author = document.createElement('span');
-                author.className = 'chat-author';
-                author.textContent = m.author || 'Anoniem';
-
-                const time = document.createElement('span');
-                time.textContent = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' }) : '';
-
-                meta.append(author, time);
-
-                const body = document.createElement('div');
-                body.textContent = m.text || '';
-
-                card.append(meta, body);
-                listEl.appendChild(card);
-            });
-            listEl.scrollTop = listEl.scrollHeight;
-        }
-
-        function normalizeMap(data) {
-            if (!data || typeof data !== 'object') return [];
-            return Object.entries(data)
-                .map(([id, val]) => ({ id, ...(val || {}) }))
-                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        }
-
-        function setStatus(mode, text) {
-            statusEl.className = `chat-status ${mode}`;
-            statusEl.textContent = text;
-        }
-
-        async function fetchOnce(room) {
-            const res = await fetch(roomUrl(room));
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            return normalizeMap(data);
-        }
-
-        function connectRoom(room) {
-            if (streamSource) {
-                streamSource.close();
-                streamSource = null;
-            }
-
-            const localMsgs = readLocal(room);
-            renderMessages(localMsgs);
-
-            if (!useFirebase) {
-                setStatus('local', 'Lokaal fallback');
-                return;
-            }
-
-            fetchOnce(room)
-                .then(msgs => {
-                    renderMessages(msgs);
-                    writeLocal(room, msgs);
-                    setStatus('live', 'Firebase live');
-                })
-                .catch(() => {
-                    useFirebase = false;
-                    setStatus('local', 'Lokaal fallback');
-                });
-
-            if (typeof EventSource !== 'undefined') {
-                const base = cfg.databaseURL.replace(/\/+$/, '');
-                const authParam = cfg.apiKey ? `&auth=${encodeURIComponent(cfg.apiKey)}` : '';
-                const sseUrl = `${base}/kennis_hub_chat/${encodeURIComponent(room)}.json?sse=1${authParam}`;
-                const es = new EventSource(sseUrl);
-                streamSource = es;
-
-                const refresh = () => {
-                    fetchOnce(room)
-                        .then(msgs => {
-                            renderMessages(msgs);
-                            writeLocal(room, msgs);
-                            setStatus('live', 'Firebase live');
-                        })
-                        .catch(() => {});
-                };
-
-                es.addEventListener('put', refresh);
-                es.addEventListener('patch', refresh);
-                es.onerror = () => {
-                    setStatus('local', 'Fallback / verbindingsfout');
-                };
-            }
-        }
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const text = msgInput.value.trim();
-            if (!text) return;
-            const room = roomSelect.value;
-            const entry = {
-                author: (nameInput.value || 'Deelnemer').trim().slice(0, 32),
-                text: text.slice(0, 500),
-                createdAt: Date.now()
-            };
-
-            const nextLocal = [...readLocal(room), entry];
-            writeLocal(room, nextLocal);
-            renderMessages(nextLocal);
-            msgInput.value = '';
-
-            if (useFirebase) {
-                try {
-                    const res = await fetch(roomUrl(room), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(entry)
-                    });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const msgs = await fetchOnce(room);
-                    renderMessages(msgs);
-                    writeLocal(room, msgs);
-                    setStatus('live', 'Firebase live');
-                } catch (_) {
-                    setStatus('local', 'Lokaal opgeslagen (RTDB geblokkeerd)');
-                }
-            }
-        });
-
-        roomSelect.addEventListener('change', () => connectRoom(roomSelect.value));
-        connectRoom(roomSelect.value);
-    })();
 </script>
 </body>
 </html>
